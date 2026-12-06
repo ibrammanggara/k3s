@@ -16,6 +16,21 @@ sudo apt update && sudo apt install curl -y
 curl -sfL https://get.k3s.io | K3S_TOKEN=<TOKEN> sh -s - server --cluster-init
 ```
 
+hapus peringatan ketika menggunakan kubectl tanpa sudo
+
+```
+mkdir .kube
+sudo cp /etc/rancher/k3s/k3s.yaml .kube/config.yaml
+sudo chown $USER:$GROUP .kube/config.yaml
+export KUBECONFIG=~/.kube/config.yaml
+```
+
+untuk cek node setelah installasi control-plane(server)
+
+```
+kubectl get node
+```
+
 ### node2 worker (linux ubuntu)
 
 1. install worker dengan token dan tambahkan alamat ip server control-plane di `<IP-NODE1>`
