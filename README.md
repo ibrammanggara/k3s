@@ -139,6 +139,12 @@ keduanya berhasil, termasuk lewat node1 yang tidak punya pod nginx, karena nodep
 - kalau tidak ada node yang berlabel `role=worker`, pod baru berstatus `Pending`.
 - hanya ada 1 worker, jadi jika node2 mati kelima replika ikut mati. replika baru tersebar antar worker kalau worker-nya bertambah.
 
+### menambahkan node baru ke role worker
 
+```
+curl -sfL https://get.k3s.io | K3S_TOKEN=<TOKEN> sh -s - agent \
+  --server https://<IP-NODE1>:6443 \
+  --node-label role=worker
+```
 
 
