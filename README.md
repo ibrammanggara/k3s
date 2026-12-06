@@ -19,9 +19,10 @@ curl -sfL https://get.k3s.io | K3S_TOKEN=<TOKEN> sh -s - server --cluster-init
 hapus peringatan ketika menggunakan kubectl tanpa sudo
 
 ```
-mkdir .kube
+mkdir -p ~/.kube
 sudo cp /etc/rancher/k3s/k3s.yaml .kube/config.yaml
-sudo chown $USER:$GROUP .kube/config.yaml
+sudo chown $(id -u):$(id -g) .kube/config.yaml
+echo 'export KUBECONFIG=~/.kube/config.yaml' >> ~/.bashrc
 export KUBECONFIG=~/.kube/config.yaml
 ```
 
@@ -47,7 +48,112 @@ setelah selesai installasi worker, cek node di server
 kubectl get node
 ```
 
+### label node (di node1)
 
+1. cek nama node kubernetes
+
+```
+kubectl get nodes -o wide
+```
+
+nama node biasanya berbentuk `ip-172-31-x-x`, bukan tag Name di console aws. cocokkan lewat kolom INTERNAL-IP.
+
+2. beri label ke kedua node
+
+```
+kubectl label node <NAMA-NODE1> role=control
+kubectl label node <NAMA-NODE2> role=worker
+```
+
+3. cek labelnya
+
+```
+kubectl get nodes -L role
+```
+
+kolom ROLE (dari `-L role`) akan menampilkan `control` dan `worker`.
+
+### deploy 5 replika khusus worker
+
+1. buat file `nginx.yaml`
+
+```
+nano nginx.yaml
+```
+
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      nodeSelector:
+        role: worker
+      containers:
+      - name: nginx
+        image: nginx
+        ports:
+        - containerPort: 80
+```
+
+jika sudah ada deployment nginx dari percobaan lama, hapus dulu agar bersih:
+
+```
+kubectl delete deployment nginx
+```
+
+2. terapkan dan cek sebarannya
+
+```
+kubectl apply -f nginx.yaml
+kubectl get pods -o wide
+```
+
+kolom NODE untuk kelima pod harus berisi node2 (worker). node1 tidak menerima satu pun.
+
+### ekspos dengan nodeport (akses via ip)
+
+```
+kubectl expose deployment nginx --type=NodePort --port=80
+kubectl get svc nginx
+```
+
+catat port di kolom PORT(S), contoh `80:31444/TCP` berarti nodeport 31444.
+
+akses di browser:
+
+```
+http://<IP-PUBLIK-NODE2>:<NODEPORT>
+http://<IP-PUBLIK-NODE1>:<NODEPORT>
+```
+
+keduanya berhasil, termasuk lewat node1 yang tidak punya pod nginx, karena nodeport terbuka di semua node dan meneruskan ke pod di node2.
+
+### catatan label
+
+- `nodeSelector` hanya mengatur deployment ini. pod lain tanpa nodeSelector masih bisa mendarat di node1.
+- hapus label: `kubectl label node <NAMA-NODE> role-`
+- kalau tidak ada node yang berlabel `role=worker`, pod baru berstatus `Pending`.
+- hanya ada 1 worker, jadi jika node2 mati kelima replika ikut mati. replika baru tersebar antar worker kalau worker-nya bertambah.
+
+### opsional: tutup node1 dari semua pod aplikasi (taint)
+
+```
+kubectl taint node <NAMA-NODE1> node-role.kubernetes.io/control-plane:NoSchedule
+```
+
+taint menolak pod baru yang tidak punya toleransi ke node1, tapi tidak mengusir pod yang sudah berjalan. cek efeknya dengan `kubectl get pods -A -o wide`.
+
+hapus taint: tambahkan `-` di akhir (`...:NoSchedule-`).
 
 
 
