@@ -41,3 +41,16 @@ sudo apt update && sudo apt install curl -y
 curl -sfL https://get.k3s.io | K3S_TOKEN=<TOKEN> sh -s - agent --server https://<IP-NODE1>:6443
 ```
 
+setelah selesai installasi worker, cek node di server
+
+```
+kubectl get node
+```
+
+
+
+
+
+
+
+
