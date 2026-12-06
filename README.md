@@ -105,12 +105,6 @@ spec:
         - containerPort: 80
 ```
 
-jika sudah ada deployment nginx dari percobaan lama, hapus dulu agar bersih:
-
-```
-kubectl delete deployment nginx
-```
-
 2. terapkan dan cek sebarannya
 
 ```
