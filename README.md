@@ -145,18 +145,6 @@ keduanya berhasil, termasuk lewat node1 yang tidak punya pod nginx, karena nodep
 - kalau tidak ada node yang berlabel `role=worker`, pod baru berstatus `Pending`.
 - hanya ada 1 worker, jadi jika node2 mati kelima replika ikut mati. replika baru tersebar antar worker kalau worker-nya bertambah.
 
-### opsional: tutup node1 dari semua pod aplikasi (taint)
-
-```
-kubectl taint node <NAMA-NODE1> node-role.kubernetes.io/control-plane:NoSchedule
-```
-
-taint menolak pod baru yang tidak punya toleransi ke node1, tapi tidak mengusir pod yang sudah berjalan. cek efeknya dengan `kubectl get pods -A -o wide`.
-
-hapus taint: tambahkan `-` di akhir (`...:NoSchedule-`).
-
-
-
 
 
 
