@@ -1,5 +1,7 @@
 # ngelab k3s multi-node
 
+<img width="781" height="169" alt="image" src="https://github.com/user-attachments/assets/2b3f4865-b294-4391-9a12-064afb43140d" />
+
 ### node1 control-plane (linux ubuntu)
 
 1. buat token dengan perintah
@@ -140,6 +142,8 @@ keduanya berhasil, termasuk lewat node1 yang tidak punya pod nginx, karena nodep
 - hanya ada 1 worker, jadi jika node2 mati kelima replika ikut mati. replika baru tersebar antar worker kalau worker-nya bertambah.
 
 # langkah lanjutan (HA)
+
+<img width="788" height="282" alt="image" src="https://github.com/user-attachments/assets/e8696c41-75ec-4c73-b924-d9f80dbc12f0" />
 
 ### menambahkan 2 node baru ke role server (total 3 server)
 
