@@ -141,15 +141,17 @@ keduanya berhasil, termasuk lewat node1 yang tidak punya pod nginx, karena nodep
 
 # langkah lanjutan (HA)
 
-### menambahkan node baru ke role server
+### menambahkan node baru ke role server (tanpa flag --cluster-init di server)
 ```
+sudo apt update && sudo apt install curl -y
 
+curl -sfL https://get.k3s.io | K3S_TOKEN=<TOKEN> sh -s - server --server https://<IP-NODE1>:6443
 ```
 
 cek  label server
 
 ```
-
+kubectl label node <NAMA-NODE-SERVER> role=control
 ```
 
 ### menambahkan node baru ke role worker
