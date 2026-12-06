@@ -139,6 +139,19 @@ keduanya berhasil, termasuk lewat node1 yang tidak punya pod nginx, karena nodep
 - kalau tidak ada node yang berlabel `role=worker`, pod baru berstatus `Pending`.
 - hanya ada 1 worker, jadi jika node2 mati kelima replika ikut mati. replika baru tersebar antar worker kalau worker-nya bertambah.
 
+# langkah lanjutan (HA)
+
+### menambahkan node baru ke role server
+```
+
+```
+
+cek  label server
+
+```
+
+```
+
 ### menambahkan node baru ke role worker
 
 ```
