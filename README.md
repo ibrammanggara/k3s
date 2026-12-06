@@ -141,18 +141,52 @@ keduanya berhasil, termasuk lewat node1 yang tidak punya pod nginx, karena nodep
 
 # langkah lanjutan (HA)
 
-### menambahkan node baru ke role server (tanpa flag --cluster-init di server)
+### menambahkan 2 node baru ke role server (total 3 server)
+
+jumlah server harus ganjil. dengan 3 server, klaster tetap jalan walau 1 server mati. jangan berhenti di 2 server.
+
+syarat:
+- node1 dipasang dengan `--cluster-init`
+- token sama dengan node1
+- hostname tiap node unik (cek dengan `hostname`)
+- kalau node1 memakai flag tambahan selain `--cluster-init`, pasang juga di server baru
+
+jalankan di node3 dan node4 (tanpa `--cluster-init`):
+
 ```
 sudo apt update && sudo apt install curl -y
 
 curl -sfL https://get.k3s.io | K3S_TOKEN=<TOKEN> sh -s - server --server https://<IP-NODE1>:6443
 ```
 
-cek  label server
+beri label di node1 untuk kedua server baru:
 
 ```
-kubectl label node <NAMA-NODE-SERVER> role=control
+kubectl label node <NAMA-NODE3> <NAMA-NODE4> role=control
 ```
+
+cek label server:
+
+```
+kubectl get nodes -L role
+```
+
+kolom ROLES server tampil `control-plane,etcd`.
+
+### uji ketahanan control plane
+
+1. di node1: `sudo systemctl stop k3s`
+2. di node3, tunggu sekitar satu menit lalu jalankan:
+
+```
+sudo kubectl get nodes
+```
+
+node1 tampil `NotReady`, tapi perintah tetap berhasil. pakai `sudo` karena kubeconfig hanya disiapkan di node1.
+
+3. nyalakan lagi di node1: `sudo systemctl start k3s`
+
+jangan matikan 2 server sekaligus. quorum hilang dan kubectl berhenti.
 
 ### menambahkan node baru ke role worker
 
@@ -162,14 +196,38 @@ curl -sfL https://get.k3s.io | K3S_TOKEN=<TOKEN> sh -s - agent --server https://
 
 ```
 kubectl label node <NAMA-NODE> role=worker
-```
-
-cek label worker
-
-```
 kubectl get nodes -L role
 ```
 
+pod lama tidak pindah sendiri. supaya pod ikut memakai worker baru:
+
+```
+kubectl rollout restart deployment nginx
+kubectl get pods -o wide
+```
+
+### catatan HA
+
+- 3 server: 1 mati aman, 2 mati kubectl berhenti.
+- server: setelah bergabung, alamat `--server` diabaikan karena datanya sudah ada di etcd lokal.
+- agent: alamat `--server` menjadi alamat awal, lalu agent mempelajari server lain dan menjaga koneksi ke semuanya.
+- untuk node baru, gunakan IP server mana pun yang sedang hidup.
+- alamat tetap yang tahan gangguan (misalnya untuk agent baru) butuh load balancer di depan server, di luar cakupan modul ini.
+
+### bersihkan
+
+```
+kubectl delete svc nginx
+kubectl delete deployment nginx
+
+# di node worker
+sudo /usr/local/bin/k3s-agent-uninstall.sh
+
+# di node server
+sudo /usr/local/bin/k3s-uninstall.sh
+```
+
+uninstall menghapus data klaster, jadi pastikan tidak ada data penting.
 
 
 
