@@ -142,9 +142,19 @@ keduanya berhasil, termasuk lewat node1 yang tidak punya pod nginx, karena nodep
 ### menambahkan node baru ke role worker
 
 ```
-curl -sfL https://get.k3s.io | K3S_TOKEN=<TOKEN> sh -s - agent \
-  --server https://<IP-NODE1>:6443 \
-  --node-label role=worker
+curl -sfL https://get.k3s.io | K3S_TOKEN=<TOKEN> sh -s - agent --server https://<IP-NODE1>:6443
 ```
+
+```
+kubectl label node <NAMA-NODE> role=worker
+```
+
+cek label worker
+
+```
+kubectl get nodes -L role
+```
+
+
 
 
